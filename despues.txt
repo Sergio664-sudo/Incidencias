@@ -1,0 +1,530 @@
+
+===== 2.1 GET: lista completa, filtrada e incidencia 2 =====
+-- lista completa
+[
+  {
+    "id": 1,
+    "titulo": "El proyector del aula 12 no enciende",
+    "descripcion": "Parpadea el piloto naranja y no da imagen.",
+    "estado": "abierta",
+    "prioridad": "alta",
+    "creada": "2026-12-01T08:15:00.000Z"
+  },
+  {
+    "id": 2,
+    "titulo": "Sin conexión a la wifi en la biblioteca",
+    "descripcion": "Los portátiles ven la red pero no obtienen IP.",
+    "estado": "en curso",
+    "prioridad": "media",
+    "creada": "2026-12-02T10:40:00.000Z"
+  },
+  {
+    "id": 3,
+    "titulo": "Cambiar el tóner de la impresora de secretaría",
+    "descripcion": "",
+    "estado": "resuelta",
+    "prioridad": "baja",
+    "creada": "2026-12-03T12:05:00.000Z"
+  }
+]
+-- filtrada: ?estado=abierta&prioridad=alta
+[
+  {
+    "id": 1,
+    "titulo": "El proyector del aula 12 no enciende",
+    "descripcion": "Parpadea el piloto naranja y no da imagen.",
+    "estado": "abierta",
+    "prioridad": "alta",
+    "creada": "2026-12-01T08:15:00.000Z"
+  }
+]
+-- incidencia 2
+{
+  "id": 2,
+  "titulo": "Sin conexión a la wifi en la biblioteca",
+  "descripcion": "Los portátiles ven la red pero no obtienen IP.",
+  "estado": "en curso",
+  "prioridad": "media",
+  "creada": "2026-12-02T10:40:00.000Z"
+}
+-- estado 'en curso' (el espacio se codifica: %20)
+[
+  {
+    "id": 2,
+    "titulo": "Sin conexión a la wifi en la biblioteca",
+    "descripcion": "Los portátiles ven la red pero no obtienen IP.",
+    "estado": "en curso",
+    "prioridad": "media",
+    "creada": "2026-12-02T10:40:00.000Z"
+  }
+]
+
+===== 2.2 HEAD sobre la incidencia 2 =====
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 200
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+ETag: W/"c8-C4t/noEC1hHl3KU85AdVqF/inzA"
+
+
+===== 2.3 OPTIONS sobre /api/incidencias y /api/incidencias/1 =====
+-- /api/incidencias
+HTTP/1.1 204 No Content
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Connection: keep-alive
+X-Powered-By: Express
+Allow: GET, HEAD, POST, OPTIONS
+ETag: W/"a-bAsFyilMr4Ra1hIU5PyoyFRunpI"
+
+-- /api/incidencias/1
+HTTP/1.1 204 No Content
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Connection: keep-alive
+X-Powered-By: Express
+Allow: GET, HEAD, PUT, PATCH, DELETE, OPTIONS
+ETag: W/"a-bAsFyilMr4Ra1hIU5PyoyFRunpI"
+
+
+===== 2.4 POST sin token, login y creación con token =====
+-- POST sin token (esperado 401)
+HTTP/1.1 401 Unauthorized
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 61
+Connection: keep-alive
+X-Powered-By: Express
+WWW-Authenticate: Bearer realm="incidencias"
+ETag: W/"3d-S1PjkbtY+H+d5F8yN2BD+VUSe8M"
+
+{"error":"Falta el token. Inicia sesión en POST /api/login"}-- login como tecnico (el token se guarda en TOKEN, no se muestra)
+login correcto
+-- POST con token (esperado 201 + Location)
+HTTP/1.1 201 Created
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 191
+Connection: keep-alive
+X-Powered-By: Express
+Location: /api/incidencias/4
+ETag: W/"bf-hcp31C2OUIbcv2OTrRky9USWsJA"
+
+{"id":4,"titulo":"La caja de herramientas del aula 10 no abre","descripcion":"Tiene un candado oxidado que no cede.","estado":"abierta","prioridad":"alta","creada":"2026-12-16T16:29:30.635Z"}
+-- id extraido de Location: 4
+-- GET a la URL de Location (esperado 200)
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 191
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+ETag: W/"bf-hcp31C2OUIbcv2OTrRky9USWsJA"
+
+{"id":4,"titulo":"La caja de herramientas del aula 10 no abre","descripcion":"Tiene un candado oxidado que no cede.","estado":"abierta","prioridad":"alta","creada":"2026-12-16T16:29:30.635Z"}
+===== 2.5 PUT y PATCH =====
+-- PUT enviando solo el titulo (esperado 400: PUT exige los cuatro campos)
+HTTP/1.1 400 Bad Request
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 51
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"33-cDM1phkSJmInlG1Sbxr53ZcO8ts"
+
+{"error":"Falta el campo obligatorio: descripcion"}-- PUT con los cuatro campos (esperado 200)
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 184
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"b8-xwwdmc92L8AAXP57ijodhnvXt1M"
+
+{"id":4,"titulo":"La caja de herramientas del aula 10 no abre","descripcion":"Bombín oxidado; sustituido.","estado":"en curso","prioridad":"media","creada":"2026-12-16T16:29:30.635Z"}-- PATCH cambiando solo el estado (esperado 200)
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 184
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"b8-TWz4zvqSWVziIsaBl35X3aWnhA8"
+
+{"id":4,"titulo":"La caja de herramientas del aula 10 no abre","descripcion":"Bombín oxidado; sustituido.","estado":"resuelta","prioridad":"media","creada":"2026-12-16T16:29:30.635Z"}
+===== 2.6 Comentarios =====
+-- POST comentario (esperado 201)
+HTTP/1.1 201 Created
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 138
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"8a-fxs9Xo5AFsmonQI2d81AQdG8kz4"
+
+{"id":3,"incidencia":4,"autor":"tecnico","texto":"Revisada: el bombín esta oxidado y se ha cambiado.","fecha":"2026-12-16T16:29:30.660Z"}-- GET comentarios de la incidencia
+[
+  {
+    "id": 3,
+    "incidencia": 4,
+    "autor": "tecnico",
+    "texto": "Revisada: el bombín esta oxidado y se ha cambiado.",
+    "fecha": "2026-12-16T16:29:30.660Z"
+  }
+]
+
+===== 2.7 DELETE: tecnico, admin y repetido =====
+-- DELETE con token de tecnico (esperado 403: requiere rol admin)
+HTTP/1.1 403 Forbidden
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 51
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"33-cozC7iBUocHE3l2kLQqU3d9AH5w"
+
+{"error":"Necesitas el rol admin (tienes tecnico)"}-- login como admin (el token se guarda en ADMIN_TOKEN, no se muestra)
+login admin correcto
+-- DELETE con token de admin (esperado 204)
+HTTP/1.1 204 No Content
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"a-bAsFyilMr4Ra1hIU5PyoyFRunpI"
+
+-- DELETE repetido con admin (esperado 404: ya no existe)
+HTTP/1.1 404 Not Found
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 37
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"25-DYDh+bOxxRq+tMYijm3OzoDjvL0"
+
+{"error":"No existe la incidencia 4"}
+===== 3. Códigos de estado y errores =====
+-- 400 forma 1: id no numerico
+HTTP/1.1 400 Bad Request
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 53
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"35-NMk+4V5u2O4nrQLoIeVh+GEBvtg"
+
+{"error":"El id debe ser un número entero positivo"}-- 400 forma 2: JSON malformado en el cuerpo
+HTTP/1.1 400 Bad Request
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 28
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"1c-V7WKbQGmEDfSOkNF6W3ZrULWiGA"
+
+{"error":"JSON mal formado"}-- 401 sin token
+HTTP/1.1 401 Unauthorized
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 61
+Connection: keep-alive
+X-Powered-By: Express
+WWW-Authenticate: Bearer realm="incidencias"
+ETag: W/"3d-S1PjkbtY+H+d5F8yN2BD+VUSe8M"
+
+{"error":"Falta el token. Inicia sesión en POST /api/login"}-- 401 con token inventado
+HTTP/1.1 401 Unauthorized
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 39
+Connection: keep-alive
+X-Powered-By: Express
+WWW-Authenticate: Bearer realm="incidencias", error="invalid_token"
+ETag: W/"27-Mvg4Qw5evae4H57pkRVsaD3zAZg"
+
+{"error":"Token no válido o caducado"}-- login tecnico (para el 403 y el 415)
+-- 403: DELETE con token de tecnico (rol insuficiente)
+HTTP/1.1 403 Forbidden
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 51
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"33-cozC7iBUocHE3l2kLQqU3d9AH5w"
+
+{"error":"Necesitas el rol admin (tienes tecnico)"}-- 404 forma 1: incidencia inexistente
+HTTP/1.1 404 Not Found
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 39
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"27-CkRFneORj5uDSX0e9IYL+z5ZeWw"
+
+{"error":"No existe la incidencia 999"}-- 404 forma 2: ruta inexistente bajo /api
+HTTP/1.1 404 Not Found
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 51
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"33-WmnTYrXwQEtV23ksHcEDOaLmKtc"
+
+{"error":"Ruta no encontrada: /api/ruta-inventada"}-- 405 forma 1: DELETE en la coleccion /api/incidencias
+HTTP/1.1 405 Method Not Allowed
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 59
+Connection: keep-alive
+X-Powered-By: Express
+Allow: GET, HEAD, POST, OPTIONS
+ETag: W/"3b-thgCDfITD866Spw4hqX6HHzMDWk"
+
+{"error":"Método DELETE no permitido en /api/incidencias"}-- 405 forma 2: GET en /api/login
+HTTP/1.1 405 Method Not Allowed
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 41
+Connection: keep-alive
+X-Powered-By: Express
+Allow: POST, OPTIONS
+ETag: W/"29-3qoNns9XhcVsqk+9rPQAqcitBaU"
+
+{"error":"Usa POST para iniciar sesión"}-- 406: Accept no soportado
+HTTP/1.1 406 Not Acceptable
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 60
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+Vary: Accept
+ETag: W/"3c-vWRwkTwwuPoS2TQfs7P0u8cH5F4"
+
+{"error":"Formatos disponibles: application/json, text/csv"}-- 415: -d sin Content-Type (curl envia application/x-www-form-urlencoded)
+HTTP/1.1 415 Unsupported Media Type
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 68
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"44-/jv18UAQpS3CICMmvDQmk3RIRiQ"
+
+{"error":"El cuerpo debe ser JSON (Content-Type: application/json)"}-- 3.1 /no-existe (200) vs /api/no-existe (404)
+/no-existe -> 200
+HTTP/1.1 404 Not Found
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 46
+Connection: keep-alive
+X-Powered-By: Express
+ETag: W/"2e-fGK+VSMvMabYyBjbFF1W3o7sOuA"
+
+{"error":"Ruta no encontrada: /api/no-existe"}
+===== 4.1 Cabeceras: backend directo (3000) vs via Nginx (8086) =====
+-- backend directo
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 553
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+Vary: Accept
+ETag: W/"229-Atzj2NRVKRqYYJja23q/RVw2opo"
+
+-- via Nginx
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 553
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+Vary: Accept
+ETag: W/"229-Atzj2NRVKRqYYJja23q/RVw2opo"
+
+-- logs del backend (IP y X-Forwarded-For)
+incidencias-backend  | 2026-12-16T16:29:30.732Z ip=::ffff:172.23.0.4 xff=172.23.0.1 GET /api/incidencias -> 200
+incidencias-backend  | 2026-12-16T16:29:30.736Z ip=::ffff:172.23.0.4 xff=172.23.0.1 GET /api/incidencias -> 200
+
+===== 4.2 Caché con ETag e If-None-Match =====
+-- ETag actual: W/"bd-tz+SzyVhDKZkzecqGc5w82D/isA"
+-- If-None-Match con el ETag vigente (esperado 304)
+HTTP/1.1 304 Not Modified
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+ETag: W/"bd-tz+SzyVhDKZkzecqGc5w82D/isA"
+
+-- PATCH al estado de la incidencia 1 (esperado 200)
+PATCH -> 200
+-- ETag nuevo: W/"be-zwjPSgVF3N4Vjeteva73tlFk9DE"
+-- repito con el ETag ANTIGUO (esperado 200 con cuerpo)
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 190
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+ETag: W/"be-zwjPSgVF3N4Vjeteva73tlFk9DE"
+
+{"id":1,"titulo":"El proyector del aula 12 no enciende","descripcion":"Parpadea el piloto naranja y no da imagen.","estado":"resuelta","prioridad":"alta","creada":"2026-12-01T08:15:00.000Z"}
+===== 4.3 Negociación de contenido =====
+-- Accept: text/csv (esperado 200 con Content-Type: text/csv)
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: text/csv; charset=utf-8
+Content-Length: 315
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+Vary: Accept
+ETag: W/"13b-+dwe23+3vRJWlaPapvhoCgd8R44"
+
+id,titulo,estado,prioridad,creada
+"1","El proyector del aula 12 no enciende","resuelta","alta","2026-12-01T08:15:00.000Z"
+"2","Sin conexión a la wifi en la biblioteca","en curso","media","2026-12-02T10:40:00.000Z"
+"3","Cambiar el tóner de la impresora de secretaría","resuelta","baja","2026-12-03T12:05:00.000Z"
+-- Accept: application/xml (esperado 406)
+HTTP/1.1 406 Not Acceptable
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 60
+Connection: keep-alive
+X-Powered-By: Express
+Cache-Control: no-cache
+Vary: Accept
+ETag: W/"3c-vWRwkTwwuPoS2TQfs7P0u8cH5F4"
+
+{"error":"Formatos disponibles: application/json, text/csv"}-- Vary en la respuesta normal
+Vary: Accept
+
+===== 4.4 Compresión gzip =====
+-- sin Accept-Encoding
+size_download=554
+-- con Accept-Encoding: gzip
+size_download=319
+-- cabeceras con gzip
+Vary: Accept
+Content-Encoding: gzip
+-- backend directo con gzip (no comprime: Express sin middleware)
+size_download=554
+
+===== 4.5 CORS: preflight desde origen permitido y no permitido =====
+-- desde http://localhost:5500 (permitido)
+HTTP/1.1 204 No Content
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Connection: keep-alive
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:5500
+Vary: Origin
+Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE
+Access-Control-Allow-Headers: Content-Type, Authorization
+Access-Control-Max-Age: 600
+ETag: W/"a-bAsFyilMr4Ra1hIU5PyoyFRunpI"
+
+-- desde http://ataque.example (no permitido: sin cabeceras Access-Control-*)
+HTTP/1.1 204 No Content
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Connection: keep-alive
+X-Powered-By: Express
+Allow: GET, HEAD, POST, OPTIONS
+ETag: W/"a-bAsFyilMr4Ra1hIU5PyoyFRunpI"
+
+-- GET normal con Origin permitido (ACAO y Vary: Origin, Accept)
+Access-Control-Allow-Origin: http://localhost:5500
+Vary: Origin, Accept
+
+===== 5.1 HTTPS: sin opciones, con -k y con --cacert =====
+-- sin opciones (esperado: fallo de certificado autofirmado, exit 60)
+curl termino con error 60
+-- con -k (esperado 200, ignora la validacion)
+HTTP/2 200 
+server: nginx/1.27.5
+date: Wed, 16 Dec 2026 16:29:30 GMT
+content-type: application/json; charset=utf-8
+content-length: 54
+x-powered-by: Express
+etag: W/"36-BT0ghAL84W4zHY3L0EBYB6EIQvg"
+strict-transport-security: max-age=300
+
+{"estado":"ok","almacen":"postgresql","incidencias":3}-- con --cacert al certificado propio (esperado 200, validacion OK)
+HTTP/2 200 
+server: nginx/1.27.5
+date: Wed, 16 Dec 2026 16:29:30 GMT
+content-type: application/json; charset=utf-8
+content-length: 54
+x-powered-by: Express
+etag: W/"36-BT0ghAL84W4zHY3L0EBYB6EIQvg"
+strict-transport-security: max-age=300
+
+{"estado":"ok","almacen":"postgresql","incidencias":3}
+===== 5.2 Detalle TLS y version de HTTP =====
+-- TLS, cifrado, ALPN, subject/issuer y HSTS
+* ALPN: curl offers h2,http/1.1
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / x25519 / RSASSA-PSS
+* ALPN: server accepted h2
+*   subject: CN=localhost
+*   expire date: Dec 16 16:22:47 2027 GMT
+*   issuer: CN=localhost
+  0      0   0      0   0      0      0      0                              0* [HTTP/2] [1] OPENED stream for https://localhost:8446/api/salud
+* [HTTP/2] [1] [:method: GET]
+* [HTTP/2] [1] [:scheme: https]
+* [HTTP/2] [1] [:authority: localhost:8446]
+* [HTTP/2] [1] [:path: /api/salud]
+* [HTTP/2] [1] [user-agent: curl/8.24.0]
+* [HTTP/2] [1] [accept: */*]
+> GET /api/salud HTTP/2
+< HTTP/2 200 
+< strict-transport-security: max-age=300
+-- version de HTTP por 8086 (esperado 1.1)
+1.1
+-- version de HTTP por 8446 (esperado 2)
+2
+
+===== 5.3 HTTP plano al puerto TLS =====
+-- http:// al puerto 8446 (esperado 400 'plain HTTP request was sent to HTTPS port')
+HTTP/1.1 400 Bad Request
+Server: nginx/1.27.5
+Date: Wed, 16 Dec 2026 16:29:30 GMT
+Content-Type: text/html
+Content-Length: 255
+Connection: close
+-- la clave privada esta en .gitignore
+nginx/certs/*.key

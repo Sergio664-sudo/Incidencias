@@ -232,4 +232,21 @@ curl -s -i http://localhost:8446/ | head -6
 echo "-- la clave privada esta en .gitignore"
 grep key .gitignore
 
-# El apartado 6 se añadira a este fichero mas adelante.
+# ------------------------------------------------ apartado 6. PostgreSQL
+
+echo
+echo "===== 6. Almacen PostgreSQL ====="
+echo "-- /api/salud debe indicar almacen: postgresql"
+curl -s "$API/api/salud" | jq .
+echo "-- tablas en la base de datos"
+docker exec incidencias-db psql -U incidencias -d incidencias -c '\dt'
+echo "-- incidencias guardadas"
+docker exec incidencias-db psql -U incidencias -d incidencias \
+  -c 'SELECT id, estado, prioridad, left(titulo, 40) AS titulo FROM incidencias ORDER BY id;'
+echo "-- comentarios guardados"
+docker exec incidencias-db psql -U incidencias -d incidencias \
+  -c 'SELECT id, incidencia, autor, left(texto, 40) AS texto FROM comentarios ORDER BY id;'
+
+# NOTA apartados 6.5-6.7: los ensayos de persistencia (down -v, down/up,
+# stop db) no van en este fichero porque cambian el estado de los
+# contenedores; se documentan en respuestas.md con sus comandos.

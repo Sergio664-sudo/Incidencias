@@ -1,10 +1,35 @@
 services:
+  db:
+    image: postgres:17-alpine
+    container_name: incidencias-db
+    environment:
+      - POSTGRES_USER=incidencias
+      - POSTGRES_DB=incidencias
+      # La contraseña NO va en este fichero ni en el código: se toma de .env
+      # (fichero ignorado por .gitignore).
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidencias -d incidencias"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - incidencias-net
+
   backend:
     build: ./backend
     container_name: incidencias-backend
     environment:
       - PORT=3000
       - CORS_ORIGEN=http://localhost:5500
+      - PGHOST=db
+      - PGPORT=5432
+      - PGUSER=incidencias
+      - PGDATABASE=incidencias
+      # Igual que la db: la contraseña viene de .env, no de este fichero.
+      - PGPASSWORD=${DB_PASSWORD}
     ports:
       - "3000:3000"
     healthcheck:
@@ -12,6 +37,9 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - incidencias-net
 
@@ -35,3 +63,6 @@ services:
 networks:
   incidencias-net:
     driver: bridge
+
+volumes:
+  db_data:
